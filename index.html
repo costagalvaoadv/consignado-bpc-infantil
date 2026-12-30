@@ -537,11 +537,11 @@ document.getElementById('kpiList').innerHTML=KPI.map(([t,d])=>`<div class="card"
 
 /* ---------- modelos (cole aqui os links do Drive) ---------- */
 const LINKS={
- '01':'https://drive.google.com/file/d/1koNvL4N-OfbP4KXH9Vl4lL6b_msvmUsS/view',
- '02':'https://drive.google.com/file/d/1k-UljcOrlMfS1bZQsxuyb5V_gjTWwgLb/view',
- '03':'https://drive.google.com/file/d/1eLJTCXtGVNG5oMWv5Abs07rnCa2WBdcb/view',
- '03-A':'https://drive.google.com/file/d/1-GeuQQF0-qNrM3Y8GZuELv4Vnq-se1qv/view',
- '04':'https://drive.google.com/file/d/1fZj5qREYfX7oD1F8I3P9HoG76uVWNdlB/view'
+ '01':'https://drive.google.com/file/d/1-9LF0JhBeToYakMqg9EllMHy7ZOMVSKo/view',
+ '02':'https://drive.google.com/file/d/1zUba8Uxbz3vLIndMJG1WpwpAEQK2L4Gl/view',
+ '03':'https://drive.google.com/file/d/1Q6Z6AImmF0R7h00pYhY_e9EEBDZch1SP/view',
+ '03-A':'https://drive.google.com/file/d/1ecnBkRmOBXp8VgMaOQ_fEYSNOjhmwC0m/view',
+ '04':'https://drive.google.com/file/d/1PhtZ7stYnMfMAFw5jo3XCS4rjsBFXf2N/view'
 };
 const MOD={'01':['CBI 01','Petição inicial modular'],'02':['CBI 02','Kit de peças-padrão'],'03':['CBI 03','Procuração e contrato'],'03-A':['CBI 03-A','Procuração e contrato a rogo (mãe analfabeta)'],'04':['CBI 04','Kit recursal']};
 document.querySelectorAll('[data-models]').forEach(el=>{el.innerHTML=el.dataset.models.split(',').map(k=>{const u=LINKS[k],[c,t]=MOD[k];return u?`<a class="model" href="${esc(u)}" target="_blank" rel="noopener"><b>${c}</b>${t}<small>Abrir no Drive</small></a>`:`<span class="model off"><b>${c}</b>${t}<small>Link do Drive a configurar</small></span>`}).join('')});

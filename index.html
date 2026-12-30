@@ -438,7 +438,7 @@ O extrato do Meu INSS eu já tenho aqui. 😊</pre><button class="btn small" typ
   <h2>Financeiro e honorários</h2>
   <div class="grid g2">
     <div class="card"><h3 style="margin-top:0">Entrada</h3><p>R$ 500,00 à vista ou parcelado. O comercial registra a forma combinada; o financeiro confere o recebimento.</p><p class="note">Pagar advogado particular não impede a justiça gratuita (CPC, art. 99, §4º).</p></div>
-    <div class="card"><h3 style="margin-top:0">Recebimento final</h3><ol><li>Juntar o contrato de honorários antes do alvará, com pedido de destaque (Estatuto da OAB, art. 22, §4º).</li><li>Pedir alvarás separados: honorários contratuais, sucumbência e parte da criança.</li><li>Se o juiz mantiver a parte da criança em conta judicial, explicar à família e orientar o pedido de liberação para necessidades dela.</li><li>Registrar o recebimento e fazer o repasse ao parceiro quando ele fez a audiência.</li></ol></div>
+    <div class="card"><h3 style="margin-top:0">Recebimento final</h3><ol><li>Juntar o contrato de honorários antes do alvará, com pedido de destaque (Estatuto da OAB, art. 22, §4º).</li><li>Conferir na calculadora qual base vale no caso. Sobre a devolução: os 30% saem do alvará. Sobre o saldo cancelado (quando é maior): do alvará sai só a parte da indenização por danos morais, se houver.</li><li>Pedir alvarás separados: honorários contratuais, sucumbência e parte da criança.</li><li>Quando a base for o saldo cancelado: após a decisão definitiva ou o acordo, emitir as até 12 parcelas para a família, registrar e acompanhar os pagamentos.</li><li>Se o juiz mantiver a parte da criança em conta judicial, explicar à família e orientar o pedido de liberação para necessidades dela.</li><li>Registrar o recebimento e fazer o repasse ao parceiro quando ele fez a audiência.</li></ol></div>
   </div>
 </div></section>
 
@@ -537,11 +537,11 @@ document.getElementById('kpiList').innerHTML=KPI.map(([t,d])=>`<div class="card"
 
 /* ---------- modelos (cole aqui os links do Drive) ---------- */
 const LINKS={
- '01':'',
- '02':'',
- '03':'',
- '03-A':'',
- '04':''
+ '01':'https://drive.google.com/file/d/1koNvL4N-OfbP4KXH9Vl4lL6b_msvmUsS/view',
+ '02':'https://drive.google.com/file/d/1k-UljcOrlMfS1bZQsxuyb5V_gjTWwgLb/view',
+ '03':'https://drive.google.com/file/d/1eLJTCXtGVNG5oMWv5Abs07rnCa2WBdcb/view',
+ '03-A':'https://drive.google.com/file/d/1-GeuQQF0-qNrM3Y8GZuELv4Vnq-se1qv/view',
+ '04':'https://drive.google.com/file/d/1fZj5qREYfX7oD1F8I3P9HoG76uVWNdlB/view'
 };
 const MOD={'01':['CBI 01','Petição inicial modular'],'02':['CBI 02','Kit de peças-padrão'],'03':['CBI 03','Procuração e contrato'],'03-A':['CBI 03-A','Procuração e contrato a rogo (mãe analfabeta)'],'04':['CBI 04','Kit recursal']};
 document.querySelectorAll('[data-models]').forEach(el=>{el.innerHTML=el.dataset.models.split(',').map(k=>{const u=LINKS[k],[c,t]=MOD[k];return u?`<a class="model" href="${esc(u)}" target="_blank" rel="noopener"><b>${c}</b>${t}<small>Abrir no Drive</small></a>`:`<span class="model off"><b>${c}</b>${t}<small>Link do Drive a configurar</small></span>`}).join('')});

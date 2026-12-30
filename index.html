@@ -53,6 +53,7 @@ ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10p
 ol.steps>li{counter-increment:s;position:relative;padding:14px 16px 14px 60px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-items:center;font-weight:800}
 ul.check{list-style:none;padding:0}ul.check li{padding:6px 0 6px 28px;position:relative}ul.check li::before{content:"";position:absolute;left:4px;top:13px;width:12px;height:12px;border-radius:3px;border:2px solid var(--gold)}
+.fxinfo{display:grid;gap:10px}.fxc{border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:12px 16px;background:var(--card)}.fxc b{display:block;margin-bottom:4px}.fxc p{margin:4px 0 0}.mc h4{margin:14px 0 2px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}.mc .models{margin:6px 0}.mc .blk{margin:6px 0 0;padding-left:20px}
 .models{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin:12px 0}.model{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:12px;border:1.5px solid var(--gold);background:var(--goldbg);text-decoration:none;color:var(--ink);min-height:44px}.model b{color:var(--wine2)}.model.off{opacity:.6;pointer-events:none}.rule{border-left:5px solid var(--wine2);padding:10px 14px;background:var(--card);border-radius:8px;margin:10px 0}
 .foot{background:var(--wine);color:#f0dfe2;font-size:14px}.foot .wrap{padding:22px 20px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
@@ -115,6 +116,7 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);b
         <label>Valor do benefício (R$)<input id="ben" inputmode="decimal"></label>
         <label>Houve autorização do juiz?<select id="aut"><option value="nao">Não houve</option><option value="sim">Sim, houve</option></select></label>
         <label>A família reconhece o empréstimo?<select id="rec"><option value="sim">Sim, foi feito pela família</option><option value="nao">Não, apareceu sem saber</option></select></label>
+        <label>A responsável sabe ler e escrever?<select id="alf"><option value="sim">Sim</option><option value="nao">Não (assinatura a rogo)</option></select></label>
         <label id="assL">Se já tem 18 anos, quem assina?<select id="ass"><option value="jovem">O próprio jovem</option><option value="curador">Curador (tem termo de curatela)</option><option value="nenhum">Ninguém pode assinar</option></select></label>
       </div>
       <p class="note">O valor do benefício muda todo janeiro com o salário mínimo: atualize o campo.</p>
@@ -129,6 +131,12 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);b
       <ul class="alerts" id="why"></ul>
       <div class="kpis" id="kpis"></div>
       <div class="scroll"><table class="stack" id="tbl"></table></div>
+      <h3>O que vale para este caso</h3>
+      <div id="fxInfo" class="fxinfo"></div>
+      <h3>Modelos deste caso</h3>
+      <div id="modCase"></div>
+      <h3>Honorários estimados · uso interno</h3>
+      <div id="honEst"><p class="note">Aparece quando o caso estiver qualificado.</p></div>
       <h3>Alertas do caso</h3>
       <ul class="alerts" id="alerts"></ul>
       <h3>1. Proposta para o WhatsApp</h3>
@@ -173,7 +181,7 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);b
     </div>
     <div class="card">
       <h3 style="margin-top:0">Honorários</h3>
-      <p><strong>R$ 500,00 iniciais</strong>, à vista ou parcelado, e <strong>30% do valor que a criança receber ao final</strong> (devolução, indenização ou acordo). Os honorários de sucumbência são do escritório.</p>
+      <p><strong>R$ 500,00 iniciais</strong>, à vista ou parcelado, e <strong>30% sobre o maior valor</strong> entre o que o banco devolver e o saldo que faltava pagar do contrato cancelado, mais <strong>30% da indenização por danos morais</strong>, se houver. Quando vale o saldo, o pagamento é em até 12x, após a decisão definitiva ou o acordo. Os honorários de sucumbência são do escritório.</p>
       <p class="note">Na carteira, é serviço de longo prazo: de 12 a 24 meses até o recebimento final. A suspensão dos descontos, quando concedida, é o primeiro resultado que a família sente.</p>
     </div>
     <div class="card" style="border-color:var(--gold)">
@@ -421,7 +429,7 @@ O extrato do Meu INSS eu já tenho aqui. 😊</pre><button class="btn small" typ
     <div class="card"><strong>Efeito suspensivo</strong><p class="note">Se a sentença revogar a liminar, os descontos voltam na hora: pedir direto ao tribunal.</p></div>
     <div class="card"><strong>Contrarrazões e recurso adesivo</strong><p class="note">Quando o banco apela. O adesivo é a chance de buscar o que perdemos, no mesmo prazo.</p></div>
     <div class="card"><strong>Distinção do Tema 1.414</strong><p class="note">Se o juiz suspender um caso de empréstimo por engano: petição de distinção e, se negada, agravo.</p></div>
-    <div class="card"><strong>Política de acordo</strong><p class="note">Toda proposta vai para a Dra. Acordo com criança exige manifestação do MP e homologação. Honorários: 30% do acordo.</p></div>
+    <div class="card"><strong>Política de acordo</strong><p class="note">Toda proposta vai para a Dra. Acordo com criança exige manifestação do MP e homologação. Honorários: 30% sobre o maior valor entre a devolução do acordo e o saldo cancelado, mais 30% de eventual indenização.</p></div>
   </div>
 </div></section>
 
@@ -472,7 +480,7 @@ const OBJ=[
 ["“Fui eu que fiz o empréstimo, vou me prejudicar?”","A ação é do [criança] contra o banco. A lei exigia autorização do juiz, e quem tinha o dever de pedir essa autorização era o banco, que é especialista no assunto."],
 ["“Vou ter que devolver o dinheiro?”","O juiz pode abater o valor creditado do que o [criança] vai receber. Fiz a conta considerando isso, e ainda há valor a receber."],
 ["“O INSS pode cortar o BPC?”","Esta ação é contra o banco. O benefício continua sendo pago normalmente."],
-["“Quanto custa?”","Um valor inicial de R$ 500,00, que pode ser parcelado, e 30% do que o [criança] receber ao final. A ação também pede justiça gratuita, e assim a família fica livre das custas do processo."],
+["“Quanto custa?”","Para começar, R$ 500,00, que pode ser parcelado. No final, 30% do que o banco devolver ou, se o contrato for só cancelado, 30% do valor que ainda faltava pagar, o que for maior, em até 12 vezes. Se houver indenização, 30% dela também. Se o processo não trouxer ganho, a família paga apenas os R$ 500,00 iniciais. A ação também pede justiça gratuita, e assim a família fica livre das custas do processo."],
 ["“Quanto tempo demora?”","O pedido para suspender o desconto é feito logo no início. O processo completo costuma levar de 1 a 2 anos."],
 ["“Já terminei de pagar.”","Os descontos dos últimos 5 anos ainda podem ser cobrados. Vou ver no extrato quanto entra no caso dele."],
 ["“Preciso ir ao fórum?”","Tudo é feito online. Se houver audiência, nossa equipe acompanha."],
@@ -538,6 +546,11 @@ const LINKS={
 const MOD={'01':['CBI 01','Petição inicial modular'],'02':['CBI 02','Kit de peças-padrão'],'03':['CBI 03','Procuração e contrato'],'03-A':['CBI 03-A','Procuração e contrato a rogo (mãe analfabeta)'],'04':['CBI 04','Kit recursal']};
 document.querySelectorAll('[data-models]').forEach(el=>{el.innerHTML=el.dataset.models.split(',').map(k=>{const u=LINKS[k],[c,t]=MOD[k];return u?`<a class="model" href="${esc(u)}" target="_blank" rel="noopener"><b>${c}</b>${t}<small>Abrir no Drive</small></a>`:`<span class="model off"><b>${c}</b>${t}<small>Link do Drive a configurar</small></span>`}).join('')});
 
+const FXD={1:['Faixa 1 · força alta','o INSS exigia autorização do juiz (IN 28/2008, com a redação da IN 100/2018).','contrato antigo. Confira se ainda há descontos nos últimos 5 anos.'],
+2:['Faixa 2 · força moderada · maior volume','a IN 136/2022 dispensou a autorização. A lei continuava exigindo.','qualifica normalmente. Nunca fale em prazo e nunca prometa indenização. É onde existem decisões contrárias.'],
+3:['Faixa 3 · força muito alta','a IN 190/2025 revogou a autorização de descontos pelo representante legal. Só o titular assina, e o representante depende de autorização judicial.','prioridade máxima no atendimento.'],
+4:['Faixa 4 · força muito alta','Lei 15.327/2026: o benefício fica bloqueado e só o próprio titular desbloqueia, com biometria. Procuração é vedada.','encaminhe para a Dra. antes da proposta.']};
+const modBtn=k=>{const u=LINKS[k],[c,t]=MOD[k];return u?`<a class="model" href="${esc(u)}" target="_blank" rel="noopener"><b>${c}</b>${t}<small>Abrir no Drive · baixe e use “Salvar como”</small></a>`:`<span class="model off"><b>${c}</b>${t}<small>Link do Drive a configurar</small></span>`};
 /* ---------- abas ---------- */
 const views=['calculadora','guia','linha-do-tempo','comercial','objecoes','follow-up','operacional','financeiro','divulgacao','indicadores'];
 const show=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:'calculadora';document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});};
@@ -555,9 +568,9 @@ const ym=d=>d.getFullYear()*12+d.getMonth();
 const age=(b,d)=>{let a=d.getFullYear()-b.getFullYear();if(d.getMonth()<b.getMonth()||(d.getMonth()===b.getMonth()&&d.getDate()<b.getDate()))a--;return a};
 const TIPO={'216':'Empréstimo','217':'Cartão RMC','268':'Cartão RCC'};
 const blankC=()=>({banco:'',tipo:'216',inc:'',lib:'',par:'',tot:'',pag:'',sit:'ativo',fim:''});
-const SAMPLE={resp:'Dona Maria',nome:'Pedro',gen:'o',nasc:'2016-05-10',ben:'1.621,00',aut:'nao',rec:'sim',ass:'jovem',sample:true,cs:[{banco:'Banco Pan',tipo:'216',inc:'2023-03-14',lib:'9.800,00',par:'245,00',tot:'84',pag:'45',sit:'ativo',fim:''},{banco:'Banco BMG',tipo:'216',inc:'2024-06-20',lib:'4.200,00',par:'120,00',tot:'84',pag:'30',sit:'ativo',fim:''}]};
+const SAMPLE={resp:'Dona Maria',nome:'Pedro',gen:'o',nasc:'2016-05-10',ben:'1.621,00',aut:'nao',rec:'sim',ass:'jovem',alf:'sim',sample:true,cs:[{banco:'Banco Pan',tipo:'216',inc:'2023-03-14',lib:'9.800,00',par:'245,00',tot:'84',pag:'45',sit:'ativo',fim:''},{banco:'Banco BMG',tipo:'216',inc:'2024-06-20',lib:'4.200,00',par:'120,00',tot:'84',pag:'30',sit:'ativo',fim:''}]};
 let S;
-const F=['resp','nome','gen','nasc','ben','aut','rec','ass'];
+const F=['resp','nome','gen','nasc','ben','aut','rec','ass','alf'];
 
 const drawCts=()=>{$('cts').innerHTML=S.cs.map((c,i)=>`<div class="ct"><header><span>Contrato ${i+1}</span>${S.cs.length>1?`<button class="btn small ghost" type="button" data-del="${i}">Remover</button>`:''}</header><div class="f">
 <label>Banco<input data-i="${i}" data-k="banco" id="c${i}banco" value="${esc(c.banco)}"></label>
@@ -636,6 +649,22 @@ const calc=()=>{
   $('kpis').innerHTML=[['Desconto mensal',brl(mensal)],['Já descontado',brl(desc)],['Nos últimos 5 anos',brl(descP)],['Estimativa em dobro',brl(2*descP)],['Índice de retorno',idx===null?'sem índice':idx.toFixed(2).replace('.',',')],['Zona',V.length?zona:'']].map(([a,b])=>`<div class="kpi"><small>${a}</small><strong>${esc(b)}</strong></div>`).join('');
   $('tbl').innerHTML=`<thead><tr><th>Banco</th><th>Tipo</th><th>Faixa</th><th>Idade no contrato</th><th>Parcelas</th><th>Situação</th></tr></thead><tbody>`+rows.filter(r=>r.par).map(r=>`<tr><td>${esc(r.c.banco||'')}</td><td>${TIPO[r.c.tipo]}</td><td>${r.fx?'Faixa '+r.fx:''}</td><td>${r.idC??''}${r.idC!=null?' anos':''}</td><td>${r.pag??''}</td><td>${r.ok?'Dentro':'Fora: '+esc(r.why)}</td></tr>`).join('')+'</tbody>';
   $('alerts').innerHTML=al.map(a=>`<li>${esc(a)}</li>`).join('');
+  const fxR=[...new Set(V.map(r=>r.fx))].sort();
+  $('fxInfo').innerHTML=fxR.length?fxR.map(f=>{const cs=V.filter(r=>r.fx===f).map(r=>r.c.banco||'Contrato').join(', ');const d=FXD[f];return `<div class="fxc"><b>${d[0]}</b><span class="note">${esc(cs)}</span><p><strong>O que valia:</strong> ${esc(d[1])}</p><p><strong>Alerta:</strong> ${esc(d[2])}</p><p><strong>Petição:</strong> bloco F${f}.</p></div>`}).join('')+(S.rec==='nao'?`<div class="fxc"><b>Trilha F · qualquer data</b><p>A família diz que não fez o empréstimo. Encaminhe para a Dra. Na petição, use o bloco TF.</p></div>`:''):'<p class="note">Aparece quando houver contrato dentro do serviço.</p>';
+  const okCase=V.length&&(st==='ok'||st==='dra');
+  const docCom=S.alf==='nao'?'03-A':'03';
+  const blocks=fxR.map(f=>'F'+f);
+  if(S.rec==='nao')blocks.push('TF');
+  if(idH!==null&&idH>=18)blocks.push('ADULTO');
+  if(idH!==null)blocks.push(idH<16?'IDADE-A':'IDADE-B');
+  const allEnc=V.length&&V.every(r=>!r.ativo),someEnc=V.some(r=>!r.ativo);
+  const pNotes=[];
+  if(fxR.length>1)pNotes.push('Faixas diferentes: um bloco por faixa, citando em cada um o contrato correspondente.');
+  if(allEnc)pNotes.push('Todos os contratos encerrados: apague o item 3.12 (tutela) e os pedidos “d” e “l”.');
+  else if(someEnc)pNotes.push('Há contrato encerrado: peça a suspensão só dos contratos que ainda descontam.');
+  if(S.alf==='nao')pNotes.push('Mãe analfabeta: mantenha nos fatos o parágrafo opcional da mãe analfabeta.');
+  $('modCase').innerHTML=okCase?`<div class="mc"><h4>Comercial · procuração e contrato</h4><div class="models">${modBtn(docCom)}</div>${st==='dra'?'<p class="note">Emita só depois da ligação com a Dra.</p>':''}<h4>Operacional · petição inicial</h4><div class="models">${modBtn('01')}</div><p class="note" style="margin:4px 0 0"><strong>Manter:</strong> Petição Base + blocos ${blocks.join(', ')}. Apague os demais blocos.</p>${pNotes.length?`<ul class="blk">${pNotes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}</div>`:'<p class="note">Os modelos aparecem quando o caso estiver qualificado ou for para a ligação com a Dra.</p>';
+  $('honEst').innerHTML='<p class="note">Aparece quando o caso estiver qualificado.</p>';
   if(st==='bad'||st==='inc'||st==='wait'||!V.length){$('mProp').textContent='A proposta aparece aqui quando o caso estiver qualificado.';$('mTransp').textContent='';$('mCrm').textContent=st==='bad'?`CBI | ${N}${idH!=null?', '+idH+' anos':''} | Desqualificado: ${why.join(' ')}`:st==='wait'?`CBI | ${N}${idH!=null?', '+idH+' anos':''} | Lista de espera: só cartão consignado (Tema 1.414/STJ)`:'';return}
   const k=V.length,bancos=new Set(V.map(r=>(r.c.banco||'').trim().toLowerCase())).size;
   const lines=V.map(r=>`${r.card?'💳':'🏦'} *${r.c.banco||'Banco'}:* ${r.card?'cartão consignado':'empréstimo'} de ${brl(r.par)} por mês${r.ativo?'':' (já encerrado)'}`).join('\n');
@@ -644,22 +673,26 @@ const calc=()=>{
   let restLine='';
   if(restN>0)restLine=`📌 Ainda estão programadas ${restN} parcelas ${empAt>1?'dos empréstimos':'do empréstimo'}, cerca de *${brl(rest)}*${cardsAt?', e '+cardTxt:''}.\n`;
   else if(cardsAt)restLine=`📌 ${cardTxt.charAt(0).toUpperCase()+cardTxt.slice(1)}.\n`;
+  const hDev=2*descP,hBase=Math.max(hDev,rest),hTot=.3*hBase,hSaldo=rest>hDev;
+  $('honEst').innerHTML=`<div class="fxc"><b>${brl(hTot)} de honorários finais estimados</b><p>30% sobre o maior valor entre a devolução estimada (${brl(hDev)}) e o saldo que faltava pagar (${brl(rest)}). Neste caso, vale ${hSaldo?'o saldo':'a devolução'}.</p><p><strong>Na prática:</strong> ${hSaldo?`em até 12x de ${brl(hTot/12)}, após a decisão definitiva ou o acordo`:'retido quando o valor for recebido'}. Mais os R$ 500,00 iniciais e 30% da indenização por danos morais, se houver.</p><p class="note" style="margin-top:6px">Estimativa. O valor real depende da decisão (devolução simples ou em dobro, abatimento do valor liberado).</p></div>`;
   let p=`${R}, analisei o benefício ${do_} ${N} e encontrei *${k} contrato${k>1?'s':''}* em nome ${dele}:\n\n${lines}\n\n`;
   if(mensal>0)p+=`📌 Hoje saem *${brl(mensal)} todo mês* do benefício ${do_} ${N}.${ben>mensal?` Em vez de ${brl(ben)}, ${ele} recebe ${brl(ben-mensal)}.`:''}\n`;
   p+=`📌 Até agora já foram descontados *${brl(desc)}*.\n${restLine}\n`;
   p+=`*Nosso trabalho tem ${mensal>0?'dois objetivos':'um objetivo principal'}:*\n`;
   if(mensal>0)p+=`1️⃣ *Suspender os descontos logo no início.* Pedimos ao juiz a suspensão já na abertura do processo. Quando ela é concedida, vale durante todo o processo, e ${o} ${N} volta a receber ${ben?`os *${brl(ben)} completos*`:'o benefício completo'} todo mês.\n2️⃣ `;
   p+=`*Fazer ${bancos>1?'os bancos devolverem':'o banco devolver'} o que já foi descontado.* A lei prevê devolução em dobro, o que no caso ${do_} ${N} pode chegar a *${brl(2*descP)}*.\n\n`;
-  p+=`*Como funciona:* todo o atendimento é online. A senhora assina pelo celular e acompanha cada etapa por aqui, comigo.\n*Honorários:* valor inicial de *R$ 500,00*, à vista ou parcelado, e *30% do valor que ${o} ${N} receber ao final.*\n\nPosso preparar o contrato para a senhora assinar hoje?`;
+  p+=`*Como funciona:* todo o atendimento é online. A senhora assina pelo celular e acompanha cada etapa por aqui, comigo.\n*Honorários:*\n• *Para começar:* R$ 500,00, à vista ou parcelado.\n• *No final:* 30% do que o banco devolver ou, se o contrato for só cancelado, 30% do valor que ainda faltava pagar, o que for maior, em até 12 vezes. Se houver indenização, 30% dela também.\n• Se o processo não trouxer ganho, a família paga apenas os R$ 500,00 iniciais.\n\nPosso preparar o contrato para a senhora assinar hoje?`;
   $('mProp').textContent=(st==='dra'?'⚠ RASCUNHO: envie só depois da ligação com a Dra.\n\n':'')+p;
   $('mTransp').textContent=`${R}, um ponto importante para a senhora saber: o juiz pode abater, do valor a receber, o dinheiro que foi creditado na época do empréstimo. Nossa análise já considera isso, e o caso ${do_} ${N} continua vantajoso. 💛`;
-  $('mCrm').textContent=`CBI | ${N}, ${idH} anos | Faixa ${fxs.join(' e ')} | Zona ${zona} | ${V.map(r=>`${r.c.banco||'Banco'} (${TIPO[r.c.tipo]})`).join(' + ')} | Descontado ${brl(desc)} | Estimativa ${brl(2*descP)} | ${T[0]}${S.rec==='nao'?' | Trilha F':''}`;
+  $('mCrm').textContent=`CBI | ${N}, ${idH} anos | Faixa ${fxs.join(' e ')} | Zona ${zona} | ${V.map(r=>`${r.c.banco||'Banco'} (${TIPO[r.c.tipo]})`).join(' + ')} | Descontado ${brl(desc)} | Estimativa ${brl(2*descP)} | ${T[0]}${S.rec==='nao'?' | Trilha F':''}\nComercial: CBI ${docCom} (${MOD[docCom][1]})${st==='dra'?', só após a ligação com a Dra.':''}\nOperacional: CBI 01 (Petição inicial modular). Manter: Petição Base + blocos ${blocks.join(', ')}. Apague os demais blocos.\nHonorários estimados: ${brl(hTot)} (30% do maior: devolução estimada ${brl(hDev)} ou saldo a vencer ${brl(rest)}; vale ${hSaldo?'o saldo, em até 12x de '+brl(hTot/12):'a devolução, retida no recebimento'}) + 30% dos danos morais, se houver${pNotes.length?'\nAtenção: '+pNotes.join(' '):''}`;
 };
 
-document.addEventListener('input',e=>{const t=e.target;if(F.includes(t.id)){S[t.id]=t.value;S.sample=false;$('sampleNote').style.display='none'}else if(t.dataset.k){S.cs[+t.dataset.i][t.dataset.k]=t.value;S.sample=false;$('sampleNote').style.display='none';if(t.dataset.k==='tipo'||t.dataset.k==='sit'){drawCts()}}else return;calc()});
+const MONEY=t=>t.id==='ben'||t.dataset.k==='lib'||t.dataset.k==='par';
+const maskMoney=t=>{const d=t.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'');t.value=d?(parseInt(d,10)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):''};
+document.addEventListener('input',e=>{const t=e.target;if(MONEY(t))maskMoney(t);if(F.includes(t.id)){S[t.id]=t.value;S.sample=false;$('sampleNote').style.display='none'}else if(t.dataset.k){S.cs[+t.dataset.i][t.dataset.k]=t.value;S.sample=false;$('sampleNote').style.display='none';if(t.dataset.k==='tipo'||t.dataset.k==='sit'){drawCts()}}else return;calc()});
 document.addEventListener('change',e=>{const t=e.target;if(t.tagName==='SELECT'&&(F.includes(t.id)||t.dataset.k))t.dispatchEvent(new Event('input',{bubbles:true}))});
 $('add').addEventListener('click',()=>{S.cs.push(blankC());drawCts();calc()});
-$('reset').addEventListener('click',()=>{S={resp:'',nome:'',gen:'o',nasc:'',ben:S.ben||'1.621,00',aut:'nao',rec:'sim',ass:'jovem',sample:false,cs:[blankC()]};fill();scrollTo(0,0)});
+$('reset').addEventListener('click',()=>{S={resp:'',nome:'',gen:'o',nasc:'',ben:S.ben||'1.621,00',aut:'nao',rec:'sim',ass:'jovem',alf:'sim',sample:false,cs:[blankC()]};fill();scrollTo(0,0)});
 $('cts').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.cs.splice(+b.dataset.del,1);drawCts();calc()});
 
 const h=window.claude?.hot;
